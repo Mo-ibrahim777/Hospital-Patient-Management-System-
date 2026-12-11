@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام إدارة المستشفى | Elsewedy University of Technology</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0f4c81;
+            --primary-light: #1e6bb8;
+            --secondary: #00a896;
+            --danger: #e63946;
+            --warning: #f4a261;
+            --bg: #f4f7fa;
+            --card: #ffffff;
+            --text: #1e293b;
+            --muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 270px;
+            background: linear-gradient(180deg, var(--primary) 0%, #093154 100%);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            padding: 20px 15px;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .brand {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+            margin-bottom: 20px;
+        }
+
+        .brand i {
+            font-size: 2.2rem;
+            color: var(--secondary);
+            margin-bottom: 8px;
+        }
+
+        .brand h2 {
+            font-size: 1.15rem;
+            font-weight: 800;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: #cbd5e1;
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #e2e8f0;
+            padding: 12px 15px;
+            margin-bottom: 6px;
+            border-radius: 10px;
+            text-align: right;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: 0.25s;
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background: rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-right: 4px solid var(--secondary);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-right: 270px;
+            flex: 1;
+            padding: 25px 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+            padding: 18px 25px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 1.4rem;
+            color: var(--primary);
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 4px solid var(--primary);
+        }
+
+        .stat-card.green { border-color: var(--secondary); }
+        .stat-card.red { border-color: var(--danger); }
+        .stat-card.orange { border-color: var(--warning); }
+
+        .stat-info h3 {
+            font-size: 0.9rem;
+            color: var(--muted);
+        }
+
+        .stat-info p {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: var(--text);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            opacity: 0.2;
+        }
+
+        /* Sections */
+        .section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card);
+            padding: 22px;
+            border-radius: 14px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+            margin-bottom: 22px;
+        }
+
+        .card-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 16px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        /* Forms */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        input, select, textarea {
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(30, 107, 184, 0.1);
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.2s;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-light); }
+        .btn-success { background: var(--secondary); color: white; }
+        .btn-danger { background: var(--danger); color: white; padding: 6px 12px; font-size: 0.8rem; }
+        .btn-warning { background: var(--warning); color: white; padding: 6px 12px; font-size: 0.8rem; }
+
+        /* Tables */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th, td {
+            padding: 12px 14px;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        tr:hover {
+            background-color: #f1f5f9;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-danger { background: #fee2e2; color: #b91c1c; }
+        .badge-success { background: #d1fae5; color: #047857; }
+        .badge-warning { background: #fef3c7; color: #b45309; }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            background: #1e293b;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 9999;
+            font-weight: 600;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar { width: 100%; height: auto; position: relative; }
+            .main-content { margin-right: 0; }
+            body { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <i class="fa-solid fa-hospital"></i>
+            <h2>نظام إدارة المستشفى</h2>
+            <p>Elsewedy University of Technology</p>
+        </div>
+        <button class="nav-btn active" onclick="showSection('dashboard', this)"><i class="fa-solid fa-chart-pie"></i> لوحة التحكم والتقارير</button>
+        <button class="nav-btn" onclick="showSection('patients', this)"><i class="fa-solid fa-user-injured"></i> إدارة المرضى</button>
+        <button class="nav-btn" onclick="showSection('doctors', this)"><i class="fa-solid fa-user-doctor"></i> إدارة الأطباء والعمليات</button>
+        <button class="nav-btn" onclick="showSection('appointments', this)"><i class="fa-solid fa-calendar-check"></i> حجز المواعيد</button>
+        <button class="nav-btn" onclick="showSection('records', this)"><i class="fa-solid fa-file-medical"></i> السجلات الطبية</button>
+        <button class="nav-btn" onclick="showSection('billing', this)"><i class="fa-solid fa-file-invoice-dollar"></i> الفواتير والحسابات</button>
+        <button class="nav-btn" onclick="showSection('pharmacy', this)"><i class="fa-solid fa-pills"></i> الصيدلية والمخزون</button>
+        <button class="nav-btn" onclick="showSection('emergency', this)"><i class="fa-solid fa-truck-medical"></i> قسم الطوارئ</button>
+        <button class="nav-btn" onclick="showSection('team', this)"><i class="fa-solid fa-users"></i> فريق العمل والمشروع</button>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="header">
+            <div>
+                <h1>نظام إدارة مرضى المستشفى (Phase 2)</h1>
+                <small style="color: var(--muted);">التحول الرقمي لإدارة بيانات المرضى والأطباء والعيادات الخارجية</small>
+            </div>
+            <span class="badge badge-success"><i class="fa-solid fa-circle-check"></i> النظام متصل</span>
+        </div>
+
+        <!-- 1. Dashboard & Daily Reports -->
+        <section id="dashboard" class="section active">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>إجمالي المرضى</h3>
+                        <p id="stat-patients">0</p>
+                    </div>
+                    <i class="fa-solid fa-users stat-icon"></i>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-info">
+                        <h3>إجمالي الأطباء</h3>
+                        <p id="stat-doctors">0</p>
+                    </div>
+                    <i class="fa-solid fa-user-doctor stat-icon"></i>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-info">
+                        <h3>المواعيد المحجوزة</h3>
+                        <p id="stat-appointments">0</p>
+                    </div>
+                    <i class="fa-solid fa-calendar-day stat-icon"></i>
+                </div>
+                <div class="stat-card green">
+                    <div class="stat-info">
+                        <h3>إجمالي الإيرادات (ج.م)</h3>
+                        <p id="stat-revenue">0</p>
+                    </div>
+                    <i class="fa-solid fa-coins stat-icon"></i>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-clipboard-list"></i> التقرير اليومي للمواعيد (مرتبة حسب التاريخ)</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم الموعد</th>
+                                <th>اسم المريض</th>
+                                <th>الطبيب المعالج</th>
+                                <th>التخصص</th>
+                                <th>التاريخ والوقت</th>
+                                <th>نوع الكشف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="daily-report-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. Patient Management Module -->
+        <section id="patients" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-user-plus"></i> تسجيل بيانات مريض جديد</span></div>
+                <form id="patient-form" onsubmit="addPatient(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم المريض</label>
+                            <input type="text" id="p-name" required placeholder="مثال: أحمد محمود">
+                        </div>
+                        <div class="form-group">
+                            <label>العمر</label>
+                            <input type="number" id="p-age" required min="1" max="120" placeholder="25">
+                        </div>
+                        <div class="form-group">
+                            <label>رقم الهاتف</label>
+                            <input type="text" id="p-phone" required placeholder="010xxxxxxxx">
+                        </div>
+                        <div class="form-group">
+                            <label>الحالة</label>
+                            <select id="p-type">
+                                <option value="عيادات خارجية">عيادات خارجية</option>
+                                <option value="متابعة">متابعة دورية</option>
+                                <option value="طوارئ">طوارئ</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة المريض</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title">
+                    <span><i class="fa-solid fa-list"></i> قائمة المرضى المسجلين</span>
+                    <input type="text" id="search-patient" onkeyup="renderPatients()" placeholder="بحث بالاسم أو الرقم التعريفي (ID)..." style="width: 260px;">
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID المريض</th>
+                                <th>الاسم</th>
+                                <th>العمر</th>
+                                <th>رقم الهاتف</th>
+                                <th>النوع</th>
+                                <th>إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="patients-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. Doctor Management Module -->
+        <section id="doctors" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-stethoscope"></i> إضافة طبيب وجدول العمليات</span></div>
+                <form onsubmit="addDoctor(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم الطبيب</label>
+                            <input type="text" id="d-name" required placeholder="د. يوسف نجم">
+                        </div>
+                        <div class="form-group">
+                            <label>التخصص</label>
+                            <input type="text" id="d-spec" required placeholder="جراحة عامة / باطنة">
+                        </div>
+                        <div class="form-group">
+                            <label>جدول العمليات / موعد الجراحة</label>
+                            <input type="date" id="d-op-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>الراتب الشهري (ج.م)</label>
+                            <input type="number" id="d-salary" required placeholder="15000">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> حفظ بيانات الطبيب</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-user-md"></i> قائمة الأطباء وجداول العمليات</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID الطبيب</th>
+                                <th>اسم الطبيب</th>
+                                <th>التخصص</th>
+                                <th>موعد العمليات القادم</th>
+                                <th>الراتب</th>
+                                <th>حذف</th>
+                            </tr>
+                        </thead>
+                        <tbody id="doctors-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. Appointment Module -->
+        <section id="appointments" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-calendar-plus"></i> حجز موعد جديد (مع التحقق من عدم التعارض)</span></div>
+                <form onsubmit="bookAppointment(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اختر المريض (Patient ID)</label>
+                            <select id="app-patient" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>اختر الطبيب (Doctor ID)</label>
+                            <select id="app-doctor" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>تاريخ ووقت الكشف</label>
+                            <input type="datetime-local" id="app-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>نوع الزيارة</label>
+                            <select id="app-type">
+                                <option value="كشف جديد">كشف جديد</option>
+                                <option value="متابعة">متابعة</option>
+                                <option value="تجهيز لعملية">تجهيز لعملية</option>
+                            </select>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-check"></i> تأكيد الحجز</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-clock"></i> جدول المواعيد المحجوزة</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم الموعد</th>
+                                <th>المريض</th>
+                                <th>الطبيب</th>
+                                <th>التاريخ والوقت</th>
+                                <th>النوع</th>
+                                <th>إلغاء</th>
+                            </tr>
+                        </thead>
+                        <tbody id="appointments-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. Medical Records Module -->
+        <section id="records" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-notes-medical"></i> إضافة سجل طبي وتشخيص</span></div>
+                <form onsubmit="addRecord(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>المريض</label>
+                            <select id="rec-patient" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>التشخيص الطبي</label>
+                            <input type="text" id="rec-diagnosis" required placeholder="مثال: التهاب حاد / فحص دوري">
+                        </div>
+                        <div class="form-group">
+                            <label>الأدوية الموصوفة</label>
+                            <input type="text" id="rec-meds" required placeholder="مثال: Panadol 500mg">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-save"></i> حفظ السجل الطبي</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-folder-open"></i> السجلات الطبية للمرضى</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم المريض</th>
+                                <th>التشخيص</th>
+                                <th>العلاج الموصوف</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="records-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. Billing Module -->
+        <section id="billing" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-calculator"></i> إصدار فاتورة مريض (الكمية × السعر)</span></div>
+                <form onsubmit="createInvoice(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>المريض</label>
+                            <select id="bill-patient" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>الخدمة / الدواء</label>
+                            <input type="text" id="bill-item" required placeholder="مثال: كشف استشاري + تحاليل">
+                        </div>
+                        <div class="form-group">
+                            <label>الكمية (Quantity)</label>
+                            <input type="number" id="bill-qty" value="1" min="1" required oninput="calcPreview()">
+                        </div>
+                        <div class="form-group">
+                            <label>سعر الوحدة (Price)</label>
+                            <input type="number" id="bill-price" value="200" min="1" required oninput="calcPreview()">
+                        </div>
+                    </div>
+                    <p style="margin-bottom: 12px; font-weight: 700; color: var(--primary);">
+                        الإجمالي المحسوب: <span id="bill-preview">200</span> ج.م
+                    </p>
+                    <button type="submit" class="btn btn-success"><i class="fa-solid fa-receipt"></i> إصدار الفاتورة</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-file-invoice"></i> سجل الفواتير المدفوعة</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>رقم الفاتورة</th>
+                                <th>المريض</th>
+                                <th>البند</th>
+                                <th>الكمية</th>
+                                <th>السعر</th>
+                                <th>الإجمالي (ج.م)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="billing-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 7. Pharmacy Module -->
+        <section id="pharmacy" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-capsules"></i> إضافة دواء للمخزون</span></div>
+                <form onsubmit="addMedicine(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم الدواء</label>
+                            <input type="text" id="med-name" required placeholder="مثال: Augmentin 1g">
+                        </div>
+                        <div class="form-group">
+                            <label>الكمية المتاحة</label>
+                            <input type="number" id="med-stock" required min="0" placeholder="50">
+                        </div>
+                        <div class="form-group">
+                            <label>سعر العلبة (ج.م)</label>
+                            <input type="number" id="med-price" required min="1" placeholder="95">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary"><i class="fa-solid fa-plus"></i> إضافة للصيدلية</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-boxes-stacked"></i> مخزون الصيدلية والنواقص</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الدواء</th>
+                                <th>الكمية بالمخزن</th>
+                                <th>السعر</th>
+                                <th>حالة المخزون</th>
+                                <th>صرف علبة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="pharmacy-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 8. Emergency Module -->
+        <section id="emergency" class="section">
+            <div class="card" style="border-right: 5px solid var(--danger);">
+                <div class="card-title" style="color: var(--danger);"><span><i class="fa-solid fa-triangle-exclamation"></i> تسجيل حالة طوارئ عاجلة</span></div>
+                <form onsubmit="addEmergency(event)">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label>اسم المصاب / المريض</label>
+                            <input type="text" id="em-name" required placeholder="اسم الحالة">
+                        </div>
+                        <div class="form-group">
+                            <label>درجة الخطورة</label>
+                            <select id="em-level">
+                                <option value="حرجة جداً (أحمر)">حرجة جداً (أحمر)</option>
+                                <option value="متوسطة (برتقالي)">متوسطة (برتقالي)</option>
+                                <option value="مستقرة (أخضر)">مستقرة (أخضر)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>وصف الحالة والإسعافات الأولية</label>
+                            <input type="text" id="em-desc" required placeholder="مثال: اشتباه كسر / ارتفاع ضغط حاد">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-danger" style="padding: 10px 20px; font-size: 0.9rem;"><i class="fa-solid fa-bolt"></i> إدخال قسم الطوارئ</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-heart-pulse"></i> حالات الطوارئ الحالية</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الحالة</th>
+                                <th>درجة الخطورة</th>
+                                <th>الوصف</th>
+                                <th>وقت الوصول</th>
+                            </tr>
+                        </thead>
+                        <tbody id="emergency-table"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 9. Team & Staff Module -->
+        <section id="team" class="section">
+            <div class="card">
+                <div class="card-title"><span><i class="fa-solid fa-graduation-cap"></i> أعضاء فريق المشروع وتوزيع المهام (SUT)</span></div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>اسم الطالب</th>
+                                <th>الرقم الجامعي (ID)</th>
+                                <th>الوحدة المسئول عنها (Module)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Mohamed Ibrahim Elsayed Ibrahim</td><td>260108484</td><td>Patient Module (Registration & Data Management)</td></tr>
+                            <tr><td>Youssef Ahmed Abdallah Negm</td><td>260109103</td><td>Doctor Module (Specialties & Schedules)</td></tr>
+                            <tr><td>Reem Ibrahim Soliman Mohamed Soliman</td><td>260109112</td><td>Appointment Module (Booking & Scheduling)</td></tr>
+                            <tr><td>Youssef Khaled Ibrahim</td><td>260108504</td><td>Billing Module (Invoices & Accounts)</td></tr>
+                            <tr><td>Hana Mahmoud Mohamed</td><td>260109061</td><td>Pharmacy Module (Medicine Stock & Shortages)</td></tr>
+                        
+                            <tr><td>Mazen Mostafa Kamel</td><td>260108921</td><td>Daily Reports (Patients Count & Revenue)</td></tr>
+                            <tr><td>Rowaida Hany Ramadan</td><td>260109090</td><td>Staff Module (Employees Management)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast"></div>
+
+    <script>
+        // البيانات الابتدائية للنظام (Mock Database)
+        let patients = [
+            { id: 'P-101', name: 'أحمد علي حسن', age: 34, phone: '01012345678', type: 'عيادات خارجية' },
+            { id: 'P-102', name: 'سارة محمود كمال', age: 27, phone: '01198765432', type: 'متابعة' }
+        ];
+
+        let doctors = [
+            { id: 'D-201', name: 'د. يوسف نجم', spec: 'جراحة عامة', opDate: '2026-12-15', salary: 18000 },
+            { id: 'D-202', name: 'د. ريم سليمان', spec: 'باطنة وقلب', opDate: '2026-12-18', salary: 16500 }
+        ];
+
+        let appointments = [
+            { id: 'APP-1', patientId: 'P-101', doctorId: 'D-201', date: '2026-12-12T10:00', type: 'كشف جديد' }
+        ];
+
+        let records = [
+            { patientName: 'أحمد علي حسن', diagnosis: 'فحص دوري وضغط دم', meds: 'Concor 5mg', date: '2026-12-10' }
+        ];
+
+        let invoices = [
+            { id: 'INV-501', patientName: 'أحمد علي حسن', item: 'كشف استشاري', qty: 1, price: 300, total: 300 }
+        ];
+
+        let medicines = [
+            { name: 'Panadol Extra', stock: 45, price: 45 },
+            { name: 'Augmentin 1g', stock: 4, price: 110 }
+        ];
+
+        let emergencies = [
+            { name: 'كريم سعيد', level: 'حرجة جداً (أحمر)', desc: 'آلام حادة بالصدر', time: '12:30 م' }
+        ];
+
+        // التنقل بين الأقسام
+        function showSection(sectionId, btn) {
+            document.querySelectorAll('.section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+            btn.classList.add('active');
+            updateDropdowns();
+        }
+
+        // رسائل التأكيد (Toast)
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.style.background = isError ? '#e63946' : '#00a896';
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3200);
+        }
+
+        // تحديث القوائم المنسدلة
+        function updateDropdowns() {
+            const pOptions = patients.map(p => `<option value="${p.id}">${p.id} - ${p.name}</option>`).join('');
+            const dOptions = doctors.map(d => `<option value="${d.id}">${d.id} - ${d.name} (${d.spec})</option>`).join('');
+            document.getElementById('app-patient').innerHTML = pOptions;
+            document.getElementById('rec-patient').innerHTML = pOptions;
+            document.getElementById('bill-patient').innerHTML = pOptions;
+            document.getElementById('app-doctor').innerHTML = dOptions;
+        }
+
+        // 1. إدارة المرضى
+        function addPatient(e) {
+            e.preventDefault();
+            const newId = 'P-' + (101 + patients.length);
+            patients.push({
+                id: newId,
+                name: document.getElementById('p-name').value,
+                age: document.getElementById('p-age').value,
+                phone: document.getElementById('p-phone').value,
+                type: document.getElementById('p-type').value
+            });
+            e.target.reset();
+            renderAll();
+            showToast('تم إضافة المريض بنجاح! (Patient added successfully)');
+        }
+
+        function deletePatient(id) {
+            patients = patients.filter(p => p.id !== id);
+            renderAll();
+            showToast('تم حذف سجل المريض', true);
+        }
+
+        function renderPatients() {
+            const query = document.getElementById('search-patient').value.toLowerCase();
+            const filtered = patients.filter(p => p.name.toLowerCase().includes(query) || p.id.toLowerCase().includes(query));
+            document.getElementById('patients-table').innerHTML = filtered.map(p => `
+                <tr>
+                    <td><strong>${p.id}</strong></td>
+                    <td>${p.name}</td>
+                    <td>${p.age} سنة</td>
+                    <td>${p.phone}</td>
+                    <td><span class="badge ${p.type === 'طوارئ' ? 'badge-danger' : 'badge-success'}">${p.type}</span></td>
+                    <td><button class="btn btn-danger" onclick="deletePatient('${p.id}')"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        // 2. إدارة الأطباء
+        function addDoctor(e) {
+            e.preventDefault();
+            const newId = 'D-' + (201 + doctors.length);
+            doctors.push({
+                id: newId,
+                name: document.getElementById('d-name').value,
+                spec: document.getElementById('d-spec').value,
+                opDate: document.getElementById('d-op-date').value,
+                salary: document.getElementById('d-salary').value
+            });
+            e.target.reset();
+            renderAll();
+            showToast('تم إضافة الطبيب وجدول العمليات بنجاح!');
+        }
+
+        function deleteDoctor(id) {
+            doctors = doctors.filter(d => d.id !== id);
+            renderAll();
+        }
+
+        function renderDoctors() {
+            document.getElementById('doctors-table').innerHTML = doctors.map(d => `
+                <tr>
+                    <td><strong>${d.id}</strong></td>
+                    <td>${d.name}</td>
+                    <td>${d.spec}</td>
+                    <td>${d.opDate}</td>
+                    <td>${d.salary} ج.م</td>
+                    <td><button class="btn btn-danger" onclick="deleteDoctor('${d.id}')"><i class="fa-solid fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+        }
+
+        // 3. حجز المواعيد (Validation + Linking + Sorting)
+        function bookAppointment(e) {
+            e.preventDefault();
+            const patientId = document.getElementById('app-patient').value;
+            const doctorId = document.getElementById('app-doctor').value;
+            const date = document.getElementById('app-date').value;
+            const type = document.getElementById('app-type').value;
+
+            // التحقق من عدم تكرار الموعد لنفس الطبيب في نفس الوقت
+            const isDuplicate = appointments.some(a => a.doctorId === doctorId && a.date === date);
+            if (isDuplicate) {
+                showToast('خطأ: هذا الموعد محجوز بالفعل لدى هذا الطبيب!', true);
+                return;
+            }
+
+            appointments.push({
+                id: 'APP-' + (appointments.length + 1),
+                patientId,
+                doctorId,
+                date,
+                type
+            });
+
+            renderAll();
+            showToast('تم حجز الموعد بنجاح! (Appointment booked)');
+        }
+
+        function deleteAppointment(id) {
+            appointments = appointments.filter(a => a.id !== id);
+            renderAll();
+        }
+
+        function renderAppointments() {
+            // ترتيب المواعيد تصاعدياً حسب التاريخ
+            const sorted = [...appointments].sort((a, b) => new Date(a.date) - new Date(b.date));
+            const rows = sorted.map(a => {
+                const p = patients.find(x => x.id === a.patientId) || { name: 'غير معروف' };
+                const d = doctors.find(x => x.id === a.doctorId) || { name: 'غير معروف', spec: '-' };
+                const formattedDate = a.date.replace('T', ' | ');
+                return `
+                    <tr>
+                        <td><strong>${a.id}</strong></td>
+                        <td>${p.name}</td>
+                        <td>${d.name}</td>
+                        <td>${formattedDate}</td>
+                        <td>${a.type}</td>
+                        <td><button class="btn btn-danger" onclick="deleteAppointment('${a.id}')">إلغاء</button></td>
+                    </tr>
+                `;
+            }).join('');
+
+            document.getElementById('appointments-table').innerHTML = rows;
+
+            // تحديث التقرير اليومي في لوحة التحكم
+            document.getElementById('daily-report-table').innerHTML = sorted.map(a => {
+                const p = patients.find(x => x.id === a.patientId) || { name: 'غير معروف' };
+                const d = doctors.find(x => x.id === a.doctorId) || { name: 'غير معروف', spec: '-' };
+                return `
+                    <tr>
+                        <td>${a.id}</td>
+                        <td>${p.name}</td>
+                        <td>${d.name}</td>
+                        <td>${d.spec}</td>
+                        <td>${a.date.replace('T', ' ')}</td>
+                        <td><span class="badge badge-success">${a.type}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // 4. السجلات الطبية
+        function addRecord(e) {
+            e.preventDefault();
+            const pId = document.getElementById('rec-patient').value;
+            const p = patients.find(x => x.id === pId);
+            records.push({
+                patientName: p ? p.name : pId,
+                diagnosis: document.getElementById('rec-diagnosis').value,
+                meds: document.getElementById('rec-meds').value,
+                date: new Date().toISOString().split('T')[0]
+            });
+            e.target.reset();
+            renderRecords();
+            showToast('تم حفظ السجل الطبي للمريض بنجاح!');
+        }
+
+        function renderRecords() {
+            document.getElementById('records-table').innerHTML = records.map(r => `
+                <tr>
+                    <td><strong>${r.patientName}</strong></td>
+                    <td>${r.diagnosis}</td>
+                    <td>${r.meds}</td>
+                    <td>${r.date}</td>
+                </tr>
+            `).join('');
+        }
+
+        // 5. الفواتير والحسابات
+        function calcPreview() {
+            const qty = Number(document.getElementById('bill-qty').value) || 0;
+            const price = Number(document.getElementById('bill-price').value) || 0;
+            document.getElementById('bill-preview').textContent = qty * price;
+        }
+
+        function createInvoice(e) {
+            e.preventDefault();
+            const pId = document.getElementById('bill-patient').value;
+            const p = patients.find(x => x.id === pId);
+            const qty = Number(document.getElementById('bill-qty').value);
+            const price = Number(document.getElementById('bill-price').value);
+            const total = qty * price;
+
+            invoices.push({
+                id: 'INV-' + (501 + invoices.length),
+                patientName: p ? p.name : pId,
+                item: document.getElementById('bill-item').value,
+                qty,
+                price,
+                total
+            });
+
+            e.target.reset();
+            calcPreview();
+            renderAll();
+            showToast('تم إصدار الفاتورة بنجاح!');
+        }
+
+        function renderBilling() {
+            document.getElementById('billing-table').innerHTML = invoices.map(inv => `
+                <tr>
+                    <td><strong>${inv.id}</strong></td>
+                    <td>${inv.patientName}</td>
+                    <td>${inv.item}</td>
+                    <td>${inv.qty}</td>
+                    <td>${inv.price} ج.م</td>
+                    <td><strong>${inv.total} ج.م</strong></td>
+                </tr>
+            `).join('');
+        }
+
+        // 6. الصيدلية
+        function addMedicine(e) {
+            e.preventDefault();
+            medicines.push({
+                name: document.getElementById('med-name').value,
+                stock: Number(document.getElementById('med-stock').value),
+                price: Number(document.getElementById('med-price').value)
+            });
+            e.target.reset();
+            renderPharmacy();
+            showToast('تم إضافة الدواء للمخزون!');
+        }
+
+        function dispenseMed(index) {
+            if (medicines[index].stock > 0) {
+                medicines[index].stock--;
+                renderPharmacy();
+                showToast('تم صرف علبة من ' + medicines[index].name);
+            } else {
+                showToast('الكمية نفدت من المخزن!', true);
+            }
+        }
+
+        function renderPharmacy() {
+            document.getElementById('pharmacy-table').innerHTML = medicines.map((m, i) => `
+                <tr>
+                    <td><strong>${m.name}</strong></td>
+                    <td>${m.stock}</td>
+                    <td>${m.price} ج.م</td>
+                    <td>
+                        ${m.stock <= 5
+                            ? '<span class="badge badge-danger">نواقص (مخزون منخفض)</span>'
+                            : '<span class="badge badge-success">متوفر</span>'}
+                    </td>
+                    <td><button class="btn btn-warning" onclick="dispenseMed(${i})">-1 صرف</button></td>
+                </tr>
+            `).join('');
+        }
+
+        // 7. الطوارئ
+        function addEmergency(e) {
+            e.preventDefault();
+            const now = new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+            emergencies.unshift({
+                name: document.getElementById('em-name').value,
+                level: document.getElementById('em-level').value,
+                desc: document.getElementById('em-desc').value,
+                time: now
+            });
+            e.target.reset();
+            renderEmergency();
+            showToast('تم تسجيل حالة الطوارئ فوراً!', true);
+        }
+
+        function renderEmergency() {
+            document.getElementById('emergency-table').innerHTML = emergencies.map(em => `
+                <tr>
+                    <td><strong>${em.name}</strong></td>
+                    <td><span class="badge badge-danger">${em.level}</span></td>
+                    <td>${em.desc}</td>
+                    <td>${em.time}</td>
+                </tr>
+            `).join('');
+        }
+
+        // تحديث الإحصائيات وكل الجداول
+        function renderAll() {
+            document.getElementById('stat-patients').textContent = patients.length;
+            document.getElementById('stat-doctors').textContent = doctors.length;
+            document.getElementById('stat-appointments').textContent = appointments.length;
+            const totalRev = invoices.reduce((sum, inv) => sum + inv.total, 0);
+            document.getElementById('stat-revenue').textContent = totalRev;
+
+            renderPatients();
+            renderDoctors();
+            renderAppointments();
+            renderRecords();
+            renderBilling();
+            renderPharmacy();
+            renderEmergency();
+            updateDropdowns();
+        }
+
+        // تشغيل النظام عند التحميل
+        renderAll();
+    </script>
+</body>
+</html>
